@@ -241,13 +241,13 @@ pub fn read_bytes(wb: [u8]) -> Vec<u8> {
         } else if a == 101 && (b == 115 || b == 100) && c == 95 && seen {
             let match_prev = if b == 115 { has_byte("szSBCZ", prev) } else { has_byte("td", prev) }
             if match_prev { out.push(73) }
-        } else if rem_len == 2 && a == 115 && b == 95 && (is_vowel(prev) || has_byte("ndgbvylmrN", prev)) {
+        } else if rem_len == 2 && a == 115 && b == 95 && (prev == 0 || is_vowel(prev) || has_byte("ndgbvylmrN", prev)) {
             out.push(122)
         } else if a == 121 && !has_byte("aeiou_", b) {
             out.push(73)
         } else if rem_len == 2 && a == 121 && b == 95 {
             out.push(if seen { 105 } else { 89 })
-        } else if rem_len == 3 && a == 108 && b == 101 && c == 95 && !is_vowel(prev) && prev != 121 {
+        } else if rem_len == 3 && a == 108 && b == 101 && c == 95 && prev != 0 && !is_vowel(prev) && prev != 121 {
             append_bytes(mut out, "@l")
         } else {
             if table_lookup_range(rtbl, padded[pos..pos + 1]) is .Some((s, e)) {

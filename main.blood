@@ -158,6 +158,8 @@ test "pronunciation matches reference" {
     assert bytes_eq(read_bytes("cats"), "kats")
     assert bytes_eq(read_bytes("dogs"), "dOgz")
     assert bytes_eq(read_bytes("singing"), "sININ")
+    assert bytes_eq(read_bytes("s"), "z")
+    assert bytes_eq(read_bytes("le"), "l")
 }
 
 test "weights shape and bounds" {
