@@ -1,0 +1,61 @@
+namespace small_tts
+
+/// ANS-compressed neural network weights (CMU ARCTIC SLT 1.05, CC BY 3.0).
+/// See HTS-COPYING.txt for attribution and terms.
+priv const WEIGHTS_DATA: str = r"'XeG|wHTXVq<h?sdD:Zeap,8eTtSZnoa#8b[r,Sr.GE4+Uf;ZUyD&#FSW9IA}Hw8fv6Aq8%7A.'>g&R<V,ZXEf$C.RxbU*a2=wNh=(Qn]O_!`SW&n_tvUs}./Hc=jE;h}gaGHf`XTQo6A'XRum/6ZP,O9x?*ssl/B5W-ktZ.h|`6vtKf)rhK8aqd[.v4kH&R='*C.|BDTn[khQeD|F-O!Aeb:JOE^XHZlsi-eGp]a7HJ?+w$/U'XG{*EhHiylM!mN/}~N.U-0EIeL_rDD#AJl!mv+x_]wsCc$|l^W)};+L`Q!KdE)@DiDeT'bkCtzn6-03%y<`+ov$R9jdoEJ<qgze9L-xnPM5a&J(`]x:+K+_yqd1TV#B@j_oK+XDN.snwog?b1'l~f=6gL4l~h4Ujh$({Vuu;5{1$Ib</|65WVQ!?Cj0OpY,x]j#(H.g}1$dQBF<M&]l>0=Mu;{=R2ES]=fwOlR*|Yf'CtvU3S|JS$bydeKstPm#^HRS5f_,H*[<I?{h&c7Y`[KIdXI(-Noy%O)0HXq(7;q-:Ka5V`b%'4<Jjd8bEBP@Dwq~H:g8B0~ypo,(Cop3f;.6}s#Kfs-BaG#cRn>GIlBy%>kNj_;zKZ4COhbXV#7znS`5)X9f<df8&LQoT_Iwiy|r!KbS]Yp2!hzKodf<B~%njTRf3/tbGb(*AYE{t~+?>jPKX+6<}aw9h`wN6'$f0y3*6$4p:YN-)2psoM@_1vwn^K[>Vj5H!/3(QKiEaawUmT-e19[VUDxYwhzfQib0(N4i)}EvqC*m|7WAP`|YwR}bj^vPqE7![>AhFV>3jju$@Fu_/vT@QZNE>[~1M#9&T3qlYnbOP+JqXNJrg_G2%Nq{C4:_m51>:/-TsEv(j#k8c/l(F*x$qlLfO5{Ksfrk/=PQ>6)O4`2HqS}R[QM!grj+/pgu=^pm@d&&K%XE~l0q)G:q,tiJqa9m(}KP_8/E]CH1l*s'qH)`d*aeIFgOaDA6~JZCJXLdvU`3}X0l4VT6'OITe!Ft_,Q'f|b&%Xb.&?bRy$)%RLuG??vL+KMHqINBUM=^n_Rk&#uE_VbWws,qRQaDF].RC!3)[r:GYgiAgP3|Fc:eUjX%tLV[6Q{kx;^JzR'K{('3Lm(_{Hg.b5xmjnH:6C/nNcPEfV'p;nPcBzGJ>!fF!D|4l'O){|vRMs?I{YCljc7d8H|bCc;s'5EsE*F%N=.k*!6`QhVh0.Cn?Q<.ws8d4F;dhT;uF4_gH$*^|iZ~d'^GR-CEB{KouUHazf0pK%{wqt1}fTJNw,~zVy7p[rQ:lR(D-TwRLt_p{:KWBT-2PXU7:{^B$7=NZr]4_O#@ebsz;^b8^&76Bd*J}^p=q:J_;:QhB[,X6cXt%+I7K'PZD-^}VdC&azK='|rpk2K/P(lnAgV,T/6wEk?HjrL/WoX]:,o([oqbdOsEzA4DeT}Jz<gr0*+:,uHVYkOG;!gqae9ghD&$Q?k=nPlH$pV@C1tUpPb.]H'FPv4yn1`'{`?[H>jZe=i_vI&wh/>*=`[:*_jLNt|lJ|a/2;$}#m_j<{(T|9cMlSOUCZFKqE~x+_Za$_<:CGP<.ssUyt-djlsZ^'?iEB'?lm`?d4;Smj^2]g0(y?U(MxOzxTEnnb42^jK~%0Y=lbm.cAUe]k$Uf/>M$qJC?0hO>g!ds.f4Do?H6:HkGW$3x78pQ/Q*{@<E88jinV.GjSy&m>V`WQfmfvNy$E~l.`M4{lj%r2+d29DOZ0/Bz8sBj,~>52KFH|=NrzRa%MN0p8q#VtH?UxUzMgi.rxr!o(A&g3J/'AE/yM7NX[Q9#DC)2rC~sQuVj}|Fca=4T@FVw/z-J?n1~):CZI+_pE5mgb9nb:6Gk(t[|jTj3o-|Ib|$Xv&5v6_!%?{IKjXA;17nVSO3j^Jp},Cj$qw,YBc5@KrKy=gyN5g{3z@i+=*L;S2X?vcvm3|>!1*c}ye*uW-Ewmt3,_Thh[Psf*j|8%G:PH??-I[X[9/J:&3ta#Nk^aZm_<K=~epo<];{AaVwhp`A<[yL>ot_~e#95jq>/k{Plu:Tx0rd_2;u`v^{q(_DQ4.<<Ocx:)y<0!I>9|kj`w3&7srHG+kZ#wf,%'JaBu,h~U.:lJtz)V<i<R=A{z]sVFY-CqC(JO|}W7*5rn.jSdTFJOsSd.j(h}LOB`Vk;g}?_no;dR=|$ew2oCX1aBPS:(QG-W{+ueve]9yeN/=v=,J3yq{(6aZ}Tz<.r6z7$*'8k/ZJ'YW[4;%5V%zKD!yo4j4?+&Y_ST/$m:UNx2%z+o*c!L.Frq^O?dWw@_m%5zRGAFxDP+S%>hbE<Np'(9+tUxRR@`JC&OIru^Zd;H?ha8q:s{b@(.Z30QNa[a7[Hlc(W@j*mF0p1oH[6ZS*uM+/8R/b,Ibc$6`vr*!XY'ZOR}3H=p=iiw8*m2{5Sra~rKQ%Da@{0SO[W_+&&zh`Uf#)]p2-Q#BtAfM$ywmV1759VP!,8z!'3KDaTOTp1(_'>_V~]dSH[^uB~o}E%!vSMFm(=i*zQGJ>>-;}Sg)si*Bq,fw49>j|19nUg8iP-BhZJ!^=8[lzn3&eEtQtm-[)j#r$.q5s*B:6SvDz/!oV%Wi-?d7ZdP`kj#Ok{|Dog2iN33OC9'Z1@b5#h'*fBm~bvynB<5wX3g2u-n`}Il6T.s[]B.a^|C(T5K#NfQ%?6j]sGS$y*sC(mL0_s2cQG!&*cU1iRw~{vSvIRfe0UujJsFM1HunM0m2;SwksR,li+}S-x4%O+jsp)3Sead<5~}+wd:50(W_p8g'm?e&I4UVpE:f$=]^FrF}%k=TQ5j:}K%vi2u@?<P_K`[rn2e&w4fak`uI?$?7V5gXk:hHH[+3[]&$2^aG|Iz=qVvb3AFF@qEl*:{QBfjVFjHrNfZybJX>6$'?k7z|L<}6A5li1`1C+Vs[IfY&@.)&@e`*8^2oj)}lfqoXA*!c5Uxup,R9S_fXuH<3ecVf[t@e9*ugv6j9eI0n(qgA|@0GYM{=Y)d6$b5C%q@&~=mFk3a}6q)P)[ok{8eeoe&y#m&MfVU?oi&cKa.![-Mv_3SVR~!|V@`'_D$&]s3>t=R:<}+wq>3x:qjZtff'lv1nSFsbX@WeQ/gVjK}A@nR<Vo_':{/uaeI!5mS~wH|OS%?njPVcqc._LWV$k1xVloNPfqs*[e})C?qnrT#9'8V/-k0cofpFf]1Tu3#qG41x]n3yYmF%i<*Ayv188P|E[xONw6n[hVn@v~bZ@:KO5`}D[8|'iR;mi`,6~UyKzIhq}bTUl{|C_FsV;YO<x2Vu~JyALfjZC25MNzg<NdPl*U+(gGg/4,8Kd<!oZy[i4COe<6l};cpmkQ!HvtIB/#oqUF1(,?[sap3eFtS3SdL===:ZaoB40(J&`2QdW7*mf356$`w6&jYiO'tX52yQXg~=&x&BeOg@eR9rB1#rarun;^*?EOp.20)w5G=2)n1h'KJHR)gj/|XVF?vvPM>|5;,lIcV-LEVJn-Pwyk|64UR^W7G:.TXkV{1z!=b__;j]RB4C9=kZ42't;h.,ENq;/V*?y|A/sPZ>$xqQ-dtl(MEs1yCA?.y)~,LTI:mAsF!/{:W+VUv6GWb915eh;L=fN^+&===*T&c8ahlTx^8H6=TC_]cg?]>RhJKdkt>+WXW'ylu!t7iwoKj(B`|,MoE_Wqixrm5V96LWRw1pj`ifv3UI,7,]O3u6<d]{dN{R]e30YA~O#5RahC!qE*vLv^Si6$?NE9;+[GE,+_W${=qNul8[+6:hm6&E&(pj9^_*c_Q]M''&oAk(`pO<-|K_1pHh>-}J(Glth_?[/&HA0|*yo_YAX;a1([jsF3x=%6!4VuN)PujOHP`3L^Kg#})wZ3LyzFTSmGT}F6wcLJt?nDG;ws@U6x<yv!At2'K_X3TZihQ%lv8</M#~jrm(}dAJQ2,dkzG^ezOZg8DbFmPcHm30#x(^Y}R=.mp-H)(iYe#-,+Ujsr|1IF<j6@<'}^q%3p=(CpHd3,L:ZLf?mT;2yW]`UQ4]BzJ<`t!B/U4F.X^YIacl17'D2bgX(B%WTBLN&`9Q,-U~e*n&5&}%sGL[{Fs?PoM4>}NLN=W8>C``}V8vZifUek;EGBp+#+>9X]9J=>M%~%c*0L_ix*@}cLS[7jx!y`5$2;t(Vceq&Bi8',<x4I`-5rH%bTKG6zXmOLqNKj4,&6@QL@[[qpVDmV[J)0p&?lIuVVzK[On|8+H1[-V.RB~don,DKw2s-u}as#h4dSJT~D1pN%f@Y1Er88UW$aIZJX*j2[Jc(&Ihb&-6w(bp&G<V)-+?iwtCcpv#B}yNgI3OMIo_RN:+:pfV!`Jo?[0uYxK~yiCG6|,LeW[LZFdl:]+HblLg@,mK^>8q@[+c^ou+R8(#}A|*vxi;pXQ*Hu@Zl^UY{~/ZMY*Q~^*dqqXSzquuvQ5,|AG+~uH:+sgAU{RkC{Keb8u@N9=^pkzxI-L|@~b]xav[s?yO'mR#[jLyfCK[ytd^U;BE&f'-+(Eq-XKqV~i_#^HHy}V&%o/;]'L;b2:xdT-;<!B8321fYP4e^klb%'Jh/]/Dw]$p5LXtj^9DYZ%<V:1hsL~<1)`mJ))FkD2Ukuv8{E^nA,NCin{tT<K7VSHPGdWEOtjOu='Iwn3J[7w4.[5o%2:*Ne<`RBcl+Pnp)^=`TIdhWn(ChS.li`.d@ov:CcUIIqSFyPI?NMD;/H$D_|FA^}$oCBQTwsqj;8B76Inc5]gnRcUc:X./vHU$sygk8}=:kp_eTxj&7-#D3<=G?uZqP10-CNl[<]zr&#Qll(J:m(QP7]n;A`[9l2VekGwKi`YMgd*4aQ/9Gcf6[]t%qG[)>ZB3S9dB'b9v0JxXAJ}kbz|E~*/(h'%Ov[8@{.&Qu@xkFlMQ>P8w5PFUYo4TY'~@TiO$a!wBmUuHek|/pGui8+J6BaCraP21>WQSZPS:VZs_eNF-bC_iCzn_D:k2cB,PHG*f89w!X-HNK%m(Q5Yj.ik24LP$rw@usP,LBG8sUlNSmQiwca>F{x+zS`;I{m'C+7j^.s)Nud`F{wWp0$k@(Us9W&$:j3?IIbQ%+Sb10xDIlN_*gWQ*1)p[3MP-2<<{*|$O<(Iu!um;3ZYCr)hJ_2BuR$}2j;l-[HA>*x1+vn7Q)*4?L{*Vc$8r5;jf/rv'lNGHm9z*c63~z,1:fc=KB45ev?gKinrc&Z;z2jlL;Mo,qO@ixLIbl8z{-Q~hA`Wl|@42>@(GBLC(%T3J[7Mfqys-ydLw'tUXG,at~!FnkurhzLL[qF#`(i&;(9t:KFo:7hh*/!iOW3!O1gE3C)Z}&Gj:cn6Vb]nPIdKX@P/yPcd?n6'0sl+%e;8,^U-2axOBZ1@9JsOgj'xf(b5-!qfg(,wPoGhU;Jqgz/aLF;!K[)Z*wn1uie#X9fED/#Zd%&m~3t<G&Vs&5&mo2T6B&arSc_GU]nz5%+.ZU]h(D=UR~M|-EolTtoB9fLg3ZjyZ|p,d^*:>j%vGxE%!u)D5j8gl]%Q&a}^Y-Y3A8Vx-+4}]$edq+X7v*qe;D>CpoEk7JuoN@D!R{KE?+&+>M[6=A.Injj]P.i9>_&CP$!U9;Mk,OQeyYV(yf>qZfF6zJp2XTwt1*1bI4L1QTZ0H6|9[^PaeHnVSJ<!WvdQ9jYB0$BSt3Z%-h?!DvGi>j]i<e>R6*P[nF<!{efcKP9vQE_>)QuubJ!3uwJ8,!^dPBAb6X6Q~[.55d:,hZMO-u3!|*A[BE3NHT%!u/'=o_BiCN^yokM^^|2hq'r=OBqsEmtr'I(gW]8{7hk1.%kA[xz}<jWMO&4:&KjK??mibUB.!S|}OwnSpQ[aj(|EQ~>k[t?*c/k{}@'vSg:DcttG#b?N(7X8`Om,=G:@+p~DB^ZCX%36nzzw<R1=DiJkMkX[^AIO':{5ty+{cY/4_uN(D?t}Qkqo>j:Dbk_c4cVQTzkcJnf-WZY2a)ORWZ5h@Rh%dQ2^_8WIBHad_!7Z2qy`Ca09U6yDV+LYE2mamW>%N8#u]>2AtzRn0zD'>bgX~F;0G}#Ymem<NGv{Ndds{`B{d*ogNZBR5I)Tyi3Yd+El@GRDbwru#O,^xL]v7+7n0M%1&?k!6T_|RqmhagKPxaS7D5,N_f>.p+F]lOqQ['f+|?+/TXu^K?<;SM^.oK5mtE#Wbx}XkTA`g`O:/J24gw:Z|eV)yW%[L0%YFu&z'o]S2eda;<ez-m4D%G@v[4P}0d^ETen[U=;Ik2UWW=W%;iSXT+Vh;^CRpG/WR-<9qyH*K?K(Y0G@UCmBXD`8H/xHPX:B%2qA^-`sq^1d=8,=*+{u6V&cIOG:oM^3S,!;(xdJ{pJ7Nit2Dkm&d<w>8co)lY`6K-|k9M>H#Z)KiZhCom=n%YseF%,LJ33}sYanTANSJFm06L=3:yTC4B[xU>^hI;=6TA]MTGESGEuO!RLNE-<AW7(Ks))qJT)yNuXF%6sO8uek(&:a+EKO^&qA0raG,t2Rr>Dd(1C_PTnAXFzP-+(PjPHzIt]Lbm4PNy&G>U[ZcpW6VU!z{PX?8u62s%Dg%7liFV&X{JCDivvY9C`RO^L6H0n~A1EL'Fxf>zl4C]LGi_q6,df[u00.}g82$hTElM^IW|yc%n53t^@Dv]y=V@]MBV@$CuXe2(}lKjXVoz|=eW>WA=C)F(I>j{3ux9WAm9eCp,nH#iR|'t&ls^J;B<~}!Jr;[,<!:<yt'OZ.`iPxU'8>qFo(:$g#Z^?JIC0R%e7qAp6Qy'3UA3s7HgP3|N`SGV=M6M/kF,yMyX|W=_fG|@{ivo-&ywhT(,kT+1`z*IAt*eEu=0=8*RRt*6}P]Vpq6;dYzsRxY5%[C:&QQ$v#zj#a~uFpTE6p`+R3]Bw<~Bi;R(%GaC#]E4nyH<{#'C&tKZ#X,HMmnuv!/G}ABAEN~dI%q%NwO?/gE41FqH`qskuzh>qZ^i&0b9sH_<:x,i'l=@?ST4O!S42k=N4PrzH;O/h4kw2~7<>&iK.7|nZ'CF,iUdd|V1Blrr_ftF2u2/e:oc:,zH<jhol:1@j:]>Qg`qUzg+AV49nQc67GG/U,)f]ptU#K<fpie>;gw~pAT$SD`-M@99_NmV@Sbv-wC.nlS%h`m;)eCwQ7}b$YN;*y|NYeDi%D*(l~^k}[zrqkdP8~9HrJ}u>x{2d-2@v([3LCm';>Abz1/!cRn1[H`Exy1~H-m2Jtp4_&L996!RlFIcu}twzT?]6h5iXz*N[rFd<Qf$8g^ZYx(IZ(Q|GJ9EZ;S`nn1Jk0{%()KxW!AQ42k!{Dl2)|a$o0nG!unZ{9:E.!)qcNa5u}a'<#7p^VUip:|<UO!kK?;!5?$A^sr1@>G}6bmR0wrvT4mhA20_0BgXqt{N9z$C-dt87/.Y+L7H:Rb$d{G7~C~Pe+@QX[Ko0)JF5hQL$.!IKbLS&jizN!:;d>FZ$r?=;Pn?dmK4@IUQQtYm)D^9C<_O[c2;Tb}@~4@J[KkAGQXp=P`>m!T7*gc>s#>Vo)cBrv$Yc7!/9Kfc^(bnd}tWURnzx9?]9@CfcS%;HY78#.2=IEKqE;eEUJ1KPJ3wDb6qj1%G+2{NV+o`dwz6CtM|Q?hsh/$0^@v?B3PQdOgl3H$DR>@y?Mi+$-N!FO::V1B@qq0<D/+9EdKqH*tW['S0z0+6_;)kLqPtT6=xHMEO@q|v(C.vv@q)T:Q^m<%F:Ng/m?LK>gzBX6x3P:A]&?A4_vPCw2<=8j'&{$60N#jKD:aRJ`?PU.D#(E9X*aE`]AjM$80GZ:.+>VCM]|&~,^Z7[24<+Y!;mf/5~cW7gm:s<G[`)!pN/T|[UtQ]oH6i2t&*(HG4vE*,])}?Bj[+9q~yH,@I7D~aAtk>5!n&$'Cq7/xX0WA~v`PZJTAm!|uB36MOt[=p-,eo}~_,w>3qwxqKw]-6vH8dS)+-QQ=bhzR08?[%ZV3}Bj4>3d6knRX~?']ndC@6d.NUaMg*aCjn0Ck4W+o6?8Ki>M1sdH.xoM/qiq:rlr?C4mM.X7#`#OEf^TcB/CH>dJA&mg$@%r7p9us^Ue#a0'g*KU.uO[~9stLt(F[}?h>(hfH6~1EnRXJh;BI4B^YulJ4YR(fkHY%Z,?^TUp6X<ziaBmAI%ezxd)X&5rs{*|#*I|b#dD]D8Jdx>'i.{3~(%$Mz(.+/=xVTz_Cy6-J3frSyK4x*wB%EINrU0i<Z|x[A$q?X`wuO9.s2wa8F8C%HpR&2~pOX+G0OO{8XYAA_sCp/y?.~c;)V`]#=n&`+kY([&qenFwm~NZ66*0Zk,1nq{IVx,<YP~)0y~n:k7yk>Kl/h}11$}$lahZi*e-Ukb)*<'S_zuW!<5=J6(8^;(n&lNq^:J^S$!`efN}oOUJ:WGN~VW|#o4H+Z8#6*43L<o<>&lf2Q^d7O-xUwer4Xvm~a'^L7hbLb9P`Tn8:_irHsR8Q]=|Jmga{ZWi.D+r3_L'vV6&0|fEW8)(hES3xN0u$[Tk<5mOR3ST1mA$jKAFQp6eI81z5bpVM7M@u_XGqNIq%kHF:p[*e,8_'N+J'O4D?r9d'OY[u#qq?V-k:NzaIU_ER<!dh~hSvj?6ttaez8yM!#XVyj7+,G5,,pnC81I~Q:qLr;'jQLZv?s|V$w708.YVr))<4NP8cb)(G>=*(Fo.oYi+9?A~xf@M}OoKc<&B~-(?XGq1rQ_*$OD2_|72p!MtR^B.>p:3.*Ob,0IU0SwD|=y`/ZM5J$pF:xU96S9@+w!;uVpwQ0,'Yp#!+C0~5g|NX~3X1LMhL_QGe7+W'yhShrD23n9B%_)rI`Fe@$|FqEWc@%}^S[cOQ`ibpWYtF;w*T!lp<XC=EP##Gw%D/sbm^.$v9BvRmMoqBJ/4yv-3U;5Rvxx4t[xx#{&A>Dg;2wn]v:s9uX=?ZE-[r?L<^6RwcC&Yl=Zq_Wg}o[Tx>x}uw;O;Jn)%E&xCpmYYNqGf$;lm](GyH<F-HR_(Sky0[]8}<U<|>XSh_5.4#Xw}u;vtjfInxBuG>l}41S(Z*KWXSM79=RQLy^FKtg@LuaH&+wH/a*[eLQ/J0}Owa]q@gU(USk^NG4-K4d[a-FP-?~?$-e,wi57,HxQKGo`|GoT_Sh+K)D=sDyU1K}vC(H[^5R-N|9wPX$|4de^wezJ3Mu82Xa<WIjJ@wra1#nl8B``.3v)mH~B)NXY~6LRc$J`aMrz2^+EM*lQ[otU%Xd;^8f27{n_d(FYLWyyTLO)e*v$5~o5>|376zC9{F[Ktj/RS8ZcA3Z*68i_!e7`=WK:=~VA<qRlaNEICb2i!A6;E2A]i82ac@poz4rg'DH?}'-GgSRjM:>1V+L|2]c}uSYQd0~1_]LbBb2'}r9V]uaCuXjmAC]uzTb::.v7z-^u~}VZN,8^(sMzPNjOH,a/qNeVbv5Wb}`@nBf)YN`zKdn|C#[(D4@JJn>V<rK]WEM2F4RbZC<BXfm]j[Lf1h#M,$YKpi#Grrxyp}&-yr8s1`Agj/Ec3AsQ{ac8o*o^<O7j+muxV<AP22X0]sw&wO.]~6N)CEK_y@GnH'6)WScm=6<8HlhY3hF],rJS#Fk1gONq5eR87t_p^.qVw>YQrn`#:Zk|`&Vh`cLx)_A=wIthEfq>v`*n|_XSw!:YLABYf*De9943YY6gd^]:#9[WaEU;crfGpU}E@^F(D46w'qD}/p~^HAJ7N#{3C:nVPLy>8`r&PVFLZHDw3S3`lT);C%{Ul/NT|8*NA83k;#JCk/Qt3&0J%r.=hFBN=5/$?h^I!Fv:siAl]CfAhho?B$Z<=]HiITo*8_{qS7CZzR;vp*0+{d=3t^IWtGi^#54514+pz;f'WsFdA#OYl<EwsPmVT,X[xbNk=Ms(Rw*4;A/c+h~7]A!2jLMM[FOoov)d`y26feR`kj{+:VjArCpQ#2!zE]wWDBB=`o~;tU_iFK!{wjp)%Y>)jU<^q6S&,pqIwjlaf><*,ZA<>kZ,Q|0]eC|dRmpv`dBaLl~:C_g8M?gRjODNLf3n6Fe:54fMpK,lZimcPzL&5a{*?S*10Hxjdtn8,!)%A/nud@@9INVIP[GA7<]WyT0^$y(}0aUD^L8V5P6.1UbE3qz`E}UCbr9#VJ{VWm(wzv=1Ubfw~u9vc_kwP5!RGa5aBI#fii/tB!Did.3qik/awyd`x7;Tti-=o!%bsr>1j|h@U3390<WVnUC[B9wK'khCK1MC-2h-7TW{0z75hl-}4y[QW23$Ba{,/^;SP~14nz3h]I(*0Z{^y5#ejS;fTCr;{w4>-}'1l$e=y@uB!Omy0;CfUeJXPU_,9uhGYX1O<pa87'z=0V<'e1;*P`2Dix?Dxo`{_}wUw_CuBO}t!y,0M(?5&"
+
+priv const WEIGHTS_FREQ: [u16; 63] = [
+    1, 2, 1, 2, 1, 1, 1, 2, 1, 2, 2, 2, 3, 2, 3, 4, 7, 13, 23, 22, 31, 42, 64, 81, 105, 142, 164, 211, 253, 294, 347, 404, 343, 296, 260, 237, 183, 144, 90, 84, 59, 39, 32, 25, 21, 14, 9, 3, 3, 2, 2, 3, 2, 1, 2, 1, 1, 1, 1, 1, 1, 1, 2
+]
+
+pub struct Weights {
+    pub a: Vec<f64>,
+    pub u: Vec<f64>,
+    pub o: Vec<f64>,
+    pub h: Vec<f64>,
+}
+
+@inline(never)
+priv fn unpack_matrix(data: [u8], mut pos: u64, mut state: u64, lut: [u32; 4096], count: u64) -> Vec<f64> {
+    let out: Vec<f64> = Vec.with_capacity(count)
+    for _ in 0..count {
+        while state < 16777216 {
+            let c = data[pos].to_u64()
+            pos += 1
+            let adj = if c > 34 { 1 } else { 0 } + if c > 92 { 1 } else { 0 }
+            state = state * 92 + c - 33 - adj
+        }
+        let block = state / 4096
+        let offset = state % 4096
+        let packed = lut[offset].to_u64()
+        let val = (packed & 63).to_i64() - 31
+        let n = (packed >> 6) & 1023
+        let start = packed >> 16
+        state = block * n + offset - start
+        out.push(val.to_f64())
+    }
+    out
+}
+
+@inline(never)
+pub fn unpack_weights() -> Weights {
+    let lut: [u32; 4096] = [0; 4096]
+    let pos_lut: u64 = 0
+    for i in 0..63 {
+        let n = WEIGHTS_FREQ[i].to_u64()
+        let start = pos_lut
+        let packed = (i | (n << 6) | (start << 16)).to_u32()
+        for _ in 0..n {
+            lut[pos_lut] = packed
+            pos_lut += 1
+        }
+    }
+    let data: [u8] = WEIGHTS_DATA
+    let pos: u64 = 0
+    let state: u64 = 0
+    let a = unpack_matrix(data, mut pos, mut state, lut, 210 * 44)
+    let u = unpack_matrix(data, mut pos, mut state, lut, 40 * 44)
+    let o = unpack_matrix(data, mut pos, mut state, lut, 41 * 40)
+    let h = unpack_matrix(data, mut pos, mut state, lut, 141 * 18)
+    Weights { a, u, o, h }
+}
