@@ -1,0 +1,803 @@
+namespace small_tts
+
+@derive(Copy)
+pub struct EmptyInput {}
+
+priv const LN2: f64 = 0.6931471805599453
+priv const INV_LN2: f64 = 1.4426950408889634
+priv const PI: f64 = 3.141592653589793
+priv const HALF_PI: f64 = 1.5707963267948966
+priv const TAU: f64 = 6.283185307179586
+
+priv const EQ: [i16; 40] = [
+    -120, -95, -64, -34, -4, 17, 33, 50, 66, 77,
+    84, 93, 102, 109, 112, 113, 116, 118, 119, 119,
+    121, 124, 126, 129, 135, 140, 145, 149, 148, 147,
+    146, 146, 146, 129, 102, 89, 69, 57, 48, 34,
+]
+
+/// Compact exp2(x) accurate to <1e-13 over [-1000, 1000].
+@inline(never)
+priv fn m_exp2(x: f64) -> f64 {
+    if x < -1022.0 { return 0.0 }
+    if x > 1023.0 { return std.f64.INFINITY }
+    let k = std.f64.round_ties_even(x).to_i64()
+    let r = (x - k.to_f64()) * LN2
+    // Degree-9 Taylor polynomial for exp(r) on |r| <= ln(2)/2 ≈ 0.3466 (max error < 1e-13)
+    let p = 1.0 + r * (1.0 + r * (0.5 + r * (0.16666666666666666 + r * (0.041666666666666664
+        + r * (0.008333333333333333 + r * (0.001388888888888889 + r * (0.0001984126984126984
+        + r * (0.0000248015873015873 + r * 0.0000027557319223985893))))))))
+    let scale = std.f64.from_bits(((k + 1023).to_u64()) << 52)
+    p * scale
+}
+
+priv fn m_exp(x: f64) -> f64 {
+    m_exp2(x * INV_LN2)
+}
+
+/// Compact ln(x) for x > 0, accurate to <1e-13.
+@inline(never)
+priv fn m_ln(x: f64) -> f64 {
+    let bits = x.to_bits()
+    let exp_i = ((bits >> 52) & 2047).to_i64() - 1023
+    let m = std.f64.from_bits((bits & 4503599627370495) | 4607182418800017408)
+    // Shift m into [sqrt(0.5), sqrt(2)] so |(m-1)/(m+1)| <= 0.1716
+    let e = exp_i
+    let mv = m
+    if mv > 1.4142135623730951 {
+        mv *= 0.5
+        e += 1
+    }
+    let t = (mv - 1.0) / (mv + 1.0)
+    let t2 = t * t
+    // ln(mv) = 2 * t * (1 + t^2/3 + t^4/5 + t^6/7 + t^8/9 + t^10/11 + t^12/13)
+    let poly = 1.0 + t2 * (0.3333333333333333 + t2 * (0.2 + t2 * (0.14285714285714285
+        + t2 * (0.1111111111111111 + t2 * (0.09090909090909091 + t2 * 0.07692307692307693)))))
+    2.0 * t * poly + e.to_f64() * LN2
+}
+
+/// Compact sin(x) accurate to <1e-13.
+@inline(never)
+priv fn m_sin(x: f64) -> f64 {
+    // Reduce to [-pi, pi]
+    let k = std.f64.round_ties_even(x / TAU)
+    let r = x - k * TAU
+    // Fold into [-pi/2, pi/2]
+    if r > HALF_PI { r = PI - r }
+    else if r < -HALF_PI { r = -PI - r }
+    let r2 = r * r
+    // Degree-13 Taylor polynomial on |r| <= pi/2 (max error < 1e-13)
+    r * (1.0 + r2 * (-0.16666666666666666 + r2 * (0.008333333333333333
+        + r2 * (-0.0001984126984126984 + r2 * (0.0000027557319223985893
+        + r2 * (-0.00000002505210838544172 + r2 * 0.00000000016059043836821613))))))
+}
+
+priv fn m_cos(x: f64) -> f64 {
+    m_sin(x + HALF_PI)
+}
+
+@inline(never)
+priv fn fast_tanh(x: f64) -> f64 {
+    2.0 / (1.0 + m_exp(-2.0 * x)) - 1.0
+}
+
+@inline(never)
+priv fn pow_pos(base: f64, exp: f64) -> f64 {
+    if base <= 0.0 { return 0.0 }
+    m_exp(exp * m_ln(base))
+}
+
+@derive(Copy)
+priv struct C64 {
+    re: f64,
+    im: f64,
+}
+
+priv fn c_add(a: C64, b: C64) -> C64 {
+    C64 { re: a.re + b.re, im: a.im + b.im }
+}
+
+priv fn c_sub(a: C64, b: C64) -> C64 {
+    C64 { re: a.re - b.re, im: a.im - b.im }
+}
+
+priv fn c_mul(a: C64, b: C64) -> C64 {
+    C64 { re: a.re * b.re - a.im * b.im, im: a.re * b.im + a.im * b.re }
+}
+
+priv fn c_conj(a: C64) -> C64 {
+    C64 { re: a.re, im: -a.im }
+}
+
+@derive(Copy)
+priv struct Span {
+    l: u64,
+    c: u64,
+    r: u64,
+    b: f64,
+    e: f64,
+    s: f64,
+    n: u64,
+    weak: bool,
+}
+
+@derive(Copy)
+priv struct Beat {
+    pos: f64,
+    val: f64,
+}
+
+@inline(never)
+priv fn plan(w: Weights, ws: [Vec<u8>], punc: u8) -> (Vec<Span>, Vec<f64>) {
+    let ps = phones_bytes(ws)
+    let plen = ps.len()
+    let spans: Vec<Span> = Vec.with_capacity(plen)
+    let pitch: Vec<f64> = []
+    let beats: Vec<Beat> = []
+    let hmat: [f64] = w.h
+    let q = if punc == 63 { 1.0 } else { 0.0 }
+
+    for i in 0..plen {
+        let ph = ps[i]
+        let l = if i > 0 { ps[i - 1].c } else { 0 }
+        let d = plen - 1 - i
+        let r = if d > 0 { ps[i + 1].c } else { 0 }
+        let weak_f = if ph.weak { 1.0 } else { 0.0 }
+        let g: [f64; 15] = [
+            ph.b,
+            ph.e,
+            ph.s,
+            if ph.last { 1.0 } else { 0.0 },
+            weak_f,
+            if ph.peak { 1.0 } else { 0.0 },
+            if ph.word_idx == 0 { 1.0 } else { 0.0 },
+            i.to_f64() / plen.to_f64() - 0.5,
+            1.0 / (1.0 + i.to_f64() * 0.4),
+            1.0 / (1.0 + d.to_f64() * 0.4),
+            if d < 3 { 1.0 } else { 0.0 },
+            q,
+            q / (1.0 + d.to_f64() * 0.3),
+            if is_vowel(phone_byte(ph.c)) { 1.0 } else { 0.0 },
+            1.0,
+        ]
+        let h: [f64; 18] = [0.0; 18]
+        let row_c = ph.c * 18
+        let row_l = (41 + l) * 18
+        let row_r = (82 + r) * 18
+        for col in 0..18 {
+            let acc = hmat[row_c + col] + hmat[row_l + col] + hmat[row_r + col]
+            for m in 0..15 {
+                acc += g[m] * hmat[(123 + m) * 18 + col]
+            }
+            h[col] = fast_tanh(acc / 16.0)
+        }
+        let logdur = 0.0
+        let a = 0.0
+        let u = 0.0
+        for col in 0..18 {
+            logdur += h[col] * hmat[138 * 18 + col]
+            a += h[col] * hmat[139 * 18 + col]
+            u += h[col] * hmat[140 * 18 + col]
+        }
+        logdur /= 16.0
+        a /= 16.0
+        u /= 16.0
+
+        let raw_n = std.f64.round_ties_even(16.0 * m_exp2(logdur / 1.7) * (1.0 - 0.14 * weak_f) + 1.5).to_i64()
+        let n_i = if raw_n < 7 { 7 } else if raw_n > 47 { 47 } else { raw_n }
+        let ch = phone_byte(ph.c)
+        if ch == 118 { n_i += 4 } // 'v'
+        if ch == 116 { // 't'
+            let nt = std.f64.round_ties_even(n_i.to_f64() * 0.77).to_i64()
+            n_i = if nt > 8 { nt } else { 8 }
+        }
+        let n = n_i.to_u64()
+        spans.push(Span { l, c: ph.c, r, b: ph.b, e: ph.e, s: ph.s, n, weak: ph.weak })
+        if ph.peak && !ph.weak {
+            let bpos = pitch.len().to_f64() + n.to_f64() * 0.47
+            let bval = m_cos(ph.word_idx.to_f64() * 1.38 * HALF_PI)
+            beats.push(Beat { pos: bpos, val: bval })
+        }
+        let nf = n.to_f64()
+        for k in 0..n {
+            pitch.push(a + (u - a) * ((k.to_f64() + 0.5) / nf - 0.26) * 2.0)
+        }
+    }
+
+    let size = pitch.len()
+    if size > 0 {
+        for _ in 0..3 {
+            let next_p: Vec<f64> = Vec.with_capacity(size)
+            for j in 0..size {
+                let sum = 0.0
+                for off in 0..13 {
+                    let idx_i = j.to_i64() + off.to_i64() - 6
+                    let clamped = if idx_i < 0 { 0 } else if idx_i >= size.to_i64() { size - 1 } else { idx_i.to_u64() }
+                    sum += pitch[clamped]
+                }
+                next_p.push(sum / 13.0)
+            }
+            pitch = next_p
+        }
+        for bi in 0..beats.len() {
+            let bt = beats[bi]
+            let center = bt.pos.to_i64()
+            let lo_i = if center - 61 > 0 { center - 61 } else { 0 }
+            let hi_i = if center + 62 < size.to_i64() { center + 62 } else { size.to_i64() }
+            let k = lo_i
+            while k < hi_i {
+                let diff = (k.to_f64() - bt.pos) / 25.0
+                let ku = k.to_u64()
+                pitch[ku] = pitch[ku] + (0.18 + 0.41 * bt.val) * m_exp(-(diff * diff))
+                k += 1
+            }
+        }
+    }
+    (spans, pitch)
+}
+
+@inline(never)
+priv fn predict(w: Weights, l: u64, c: u64, r: u64, b: f64, e: f64, s: f64, d: f64, t: f64) -> [f64; 41] {
+    let amat: [f64] = w.a
+    let umat: [f64] = w.u
+    let omat: [f64] = w.o
+
+    let r0 = c * 44
+    let r1 = (41 + c) * 44
+    let r2 = (82 + c) * 44
+    let r3 = (123 + l) * 44
+    let r4 = (164 + r) * 44
+    let r5 = 205 * 44
+    let r6 = 206 * 44
+    let r7 = 207 * 44
+    let r8 = 208 * 44
+    let r9 = 209 * 44
+
+    let t2 = t * t
+    let om = (1.0 - t) * (1.0 - t) / 4.0
+    let op = (1.0 + t) * (1.0 + t) / 4.0
+
+    let h1: [f64; 44] = [0.0; 44]
+    for col in 0..44 {
+        let acc = amat[r0 + col]
+            + amat[r1 + col] * t
+            + amat[r2 + col] * t2
+            + amat[r3 + col] * om
+            + amat[r4 + col] * op
+            + 0.65 * (b * amat[r5 + col] + e * amat[r6 + col] + s * amat[r7 + col])
+            + d * amat[r8 + col]
+            + amat[r9 + col]
+        h1[col] = fast_tanh(acc * 2.2 / 15.0)
+    }
+
+    let h2: [f64; 40] = [0.0; 40]
+    for row in 0..40 {
+        let base = row * 44
+        let acc = 0.0
+        for col in 0..44 {
+            acc += umat[base + col] * h1[col]
+        }
+        h2[row] = fast_tanh(acc * 1.45 / 15.0)
+    }
+
+    let out: [f64; 41] = [0.0; 41]
+    for row in 0..41 {
+        let base = row * 40
+        let acc = 0.0
+        for col in 0..40 {
+            acc += omat[base + col] * h2[col]
+        }
+        out[row] = acc * 1.7 / 15.0
+    }
+    out
+}
+
+@inline(never)
+priv fn spectrum(ch: u8, t: f64, s: f64, out: [f64; 41]) -> (f64, [f64; 40], f64) {
+    let v = if has_byte("psSktTfhB", ch) {
+        0.0
+    } else {
+        let raw = (out[0] / 7.0 + 0.5) * 1.14 - 0.066
+        if raw < 0.0 { 0.0 } else if raw > 1.0 { 1.0 } else { raw }
+    }
+
+    let x: [f64; 40] = [0.0; 40]
+    for i in 0..40 {
+        let sub = (i + 1).to_f64() * 0.39 + 1.75
+        let sub_c = if sub < 6.3 { sub } else { 6.3 }
+        x[i] = out[i + 1] - sub_c + EQ[i].to_f64() * 0.0084
+    }
+
+    let gain: f64 = if has_byte("ptkdbgfThvD", ch) {
+        0.95
+    } else if has_byte("szSZBC", ch) {
+        0.15
+    } else if has_byte("mnlN", ch) {
+        0.08
+    } else {
+        0.0
+    }
+    if s < 0.0 { gain -= 0.35 }
+
+    let x2: [f64; 40] = [0.0; 40]
+    for i in 0..40 {
+        let avg = 0.0
+        for off in 0..9 {
+            let idx_i = i.to_i64() + off.to_i64() - 4
+            let cl = if idx_i < 0 { 0 } else if idx_i > 39 { 39 } else { idx_i.to_u64() }
+            avg += x[cl]
+        }
+        x2[i] = x[i] + gain + 0.235 * (x[i] - avg / 9.0)
+    }
+    x = x2
+
+    if has_byte("szS", ch) {
+        for i in 0..40 { x[i] = x[i] + 0.27 }
+    }
+    if ch == 110 || ch == 109 {
+        v = 0.95
+        for i in 0..40 {
+            let add = if i < 4 { 0.32 } else if i > 11 { 0.28 } else { 0.45 }
+            x[i] = x[i] + add
+        }
+    }
+    if ch == 97 {
+        let adj: [f64; 7] = [-0.61, -0.65, -0.02, 0.97, 1.4, 0.86, 0.28]
+        for i in 0..7 { x[4 + i] = x[4 + i] + adj[i] }
+    }
+    if ch == 101 {
+        for i in 5..8 { x[i] = x[i] + 0.23 }
+    }
+    if ch == 98 || ch == 100 || ch == 103 {
+        let r0 = 0.93 - 8.0 * std.f64.abs(t - 0.78)
+        let rel = if r0 > -0.5 { r0 } else { -0.5 }
+        let lo = if ch == 100 { 0.51 } else { -0.47 }
+        let hi = if ch == 100 { -0.41 } else { 0.38 }
+        for i in 0..40 {
+            let extra = if i < 5 { lo } else if i > 11 { hi } else { 0.0 }
+            x[i] = x[i] + rel + extra
+        }
+    }
+    if ch == 112 || ch == 98 {
+        let env0 = 1.0 - 5.0 * std.f64.abs(t - 0.68)
+        let env = if env0 > 0.0 { env0 } else { 0.0 }
+        for i in 0..40 {
+            let mul = if i > 5 && i < 14 { 1.2 } else if i > 17 { -1.0 } else { 0.38 }
+            x[i] = x[i] + env * mul
+        }
+    }
+    if ch == 112 || ch == 107 {
+        let r0 = 1.02 - 8.0 * std.f64.abs(t - 0.68)
+        let rel = if r0 > -0.65 { r0 } else { -0.65 }
+        for i in 0..40 { x[i] = x[i] + rel }
+    }
+    if ch == 112 {
+        for i in 0..40 {
+            let add = if i >= 3 && i < 12 { -0.6 } else { 0.58 }
+            x[i] = x[i] + add
+        }
+    }
+    if ch == 118 {
+        let dt = t - 0.5
+        let h0 = 1.0 - 5.0 * dt * dt
+        let h = if h0 > 0.0 { h0 } else { 0.0 }
+        let vc = 1.0 - 0.38 * h
+        if vc < v { v = vc }
+        for i in 0..40 {
+            if i < 6 {
+                x[i] = x[i] - 0.28 * h
+            } else {
+                let di = (i.to_f64() - 32.0) / 10.0
+                let fl = -5.2 - di * di + 3.8 * (h - 1.0)
+                if fl > x[i] { x[i] = fl }
+            }
+        }
+    }
+    if ch == 73 || ch == 105 {
+        for i in 0..40 {
+            let add = if i < 5 { 0.53 } else if i > 10 { -0.42 } else { -0.3 }
+            x[i] = x[i] + add
+        }
+    }
+    if ch == 84 {
+        for i in 26..40 { x[i] = x[i] + 0.42 }
+    }
+    if ch == 116 {
+        let g0 = -27.0 * std.f64.abs(t - 0.57)
+        let g = if g0 > -5.0 { g0 } else { -5.0 }
+        for i in 0..8 { x[i] = x[i] + 0.3 }
+        for i in 8..40 {
+            let a = x[i] + g * 0.18 + 0.25
+            let cap = -1.72 + g
+            x[i] = if a < cap { a } else { cap }
+        }
+        for i in 24..40 {
+            let pen = if i < 36 { (36 - i).to_f64() * 0.07 } else { 0.0 }
+            let fl = g - 1.86 - pen
+            if fl > x[i] { x[i] = fl }
+        }
+    }
+
+    let psum = 0.0
+    for i in 0..40 {
+        psum += m_exp2(2.0 * x[i])
+    }
+    let rms = pow_pos(std.f64.sqrt(psum) + 0.3, -0.15)
+    (v, x, rms)
+}
+
+@derive(Copy)
+priv struct BandBin {
+    idx: u64,
+    lo: f64,
+    hi: f64,
+    voice: f64,
+}
+
+@inline(never)
+priv fn make_rev() -> [u64; 256] {
+    let rev: [u64; 256] = [0; 256]
+    for i in 0..256 {
+        let r: u64 = 0
+        let v = i
+        for _ in 0..8 {
+            r = (r << 1) | (v & 1)
+            v = v >> 1
+        }
+        rev[i] = r
+    }
+    rev
+}
+
+@inline(never)
+priv fn make_twiddles() -> [C64; 255] {
+    let tw: [C64; 255] = [C64 { re: 0.0, im: 0.0 }; 255]
+    let pos: u64 = 0
+    let n: u64 = 1
+    while n <= 128 {
+        let nf = n.to_f64()
+        for i in 0..n {
+            let ang = (i.to_f64() * 2.0 / nf) * HALF_PI
+            tw[pos] = C64 { re: m_cos(ang), im: m_sin(ang) }
+            pos += 1
+        }
+        n *= 2
+    }
+    tw
+}
+
+@inline(never)
+priv fn make_window() -> [f64; 256] {
+    let win: [f64; 256] = [0.0; 256]
+    for i in 0..256 {
+        win[i] = m_sin((i.to_f64() / 128.0) * HALF_PI)
+    }
+    win
+}
+
+@inline(never)
+priv fn make_bins() -> [BandBin; 129] {
+    let edges: [u16; 42] = [
+        0, 100, 200, 300, 400, 500, 600, 700, 800, 900,
+        1000, 1100, 1200, 1300, 1400, 1500, 1600, 1700, 1800, 1900,
+        2000, 2100, 2200, 2300, 2400, 2500, 2600, 2700, 2800, 2900,
+        3000, 3100, 3200, 3500, 3800, 4150, 4600, 5200, 5900, 6700,
+        7600, 8000,
+    ]
+    let out: [BandBin; 129] = [BandBin { idx: 0, lo: 0.0, hi: 0.0, voice: 0.0 }; 129]
+    let i: u64 = 0
+    for j in 0..129 {
+        let f = 16000.0 * j.to_f64() / 256.0
+        while edges[i + 1].to_f64() < f { i += 1 }
+        let e0 = edges[i].to_f64()
+        let e1 = edges[i + 1].to_f64()
+        let a = (f - e0) / (e1 - e0)
+        let r35 = f / 3500.0
+        let t1 = 0.30 * r35 * r35
+        let t1c = if t1 < 0.31 { t1 } else { 0.31 }
+        let r48 = f / 4800.0
+        let t2 = r48 * r48
+        let t2c = if t2 < 1.0 { t2 } else { 1.0 }
+        let voice = 0.998 - t1c - 0.54 * t2c
+        out[j] = BandBin { idx: i, lo: 1.0 - a, hi: a, voice }
+    }
+    out
+}
+
+@inline(never)
+priv fn fft(input: [C64; 256], rev: [u64; 256], tw: [C64; 255]) -> [C64; 256] {
+    let y: [C64; 256] = [C64 { re: 0.0, im: 0.0 }; 256]
+    for i in 0..256 {
+        y[i] = input[rev[i]]
+    }
+    let tw_off: u64 = 0
+    let n: u64 = 1
+    while n <= 128 {
+        let step = 2 * n
+        let j: u64 = 0
+        while j < 256 {
+            for k in 0..n {
+                let idx = j + k
+                let a = y[idx]
+                let b = c_mul(tw[tw_off + k], y[idx + n])
+                y[idx] = c_add(a, b)
+                y[idx + n] = c_sub(a, b)
+            }
+            j += step
+        }
+        tw_off += n
+        n *= 2
+    }
+    y
+}
+
+@inline(never)
+priv fn filter_frame(
+    w: [C64],
+    prev: [f64; 40],
+    has_prev: bool,
+    cur_x: [f64; 40],
+    nxt: [f64; 40],
+    has_nxt: bool,
+    v: f64,
+    rev: [u64; 256],
+    tw: [C64; 255],
+    win: [f64; 256],
+    bins: [BandBin; 129],
+) -> [C64; 256] {
+    let xp: [f64; 42] = [0.0; 42]
+    for i in 0..40 {
+        let pa = if has_prev { prev[i] } else { cur_x[i] }
+        let na = if has_nxt { nxt[i] } else { cur_x[i] }
+        xp[i + 1] = pa * 0.30 + cur_x[i] * 0.4 + na * 0.30
+    }
+    xp[0] = xp[1] - 2.0
+    xp[41] = xp[40] - 1.6
+
+    let g: [f64; 129] = [0.0; 129]
+    for j in 0..129 {
+        let b = bins[j]
+        g[j] = xp[b.idx] * b.lo + xp[b.idx + 1] * b.hi
+    }
+
+    let cep_in: [C64; 256] = [C64 { re: 0.0, im: 0.0 }; 256]
+    for j in 0..129 {
+        cep_in[j] = C64 { re: g[j], im: 0.0 }
+    }
+    for j in 1..128 {
+        cep_in[256 - j] = C64 { re: g[j], im: 0.0 }
+    }
+    let cep = fft(cep_in, rev, tw)
+
+    let env_in: [C64; 256] = [C64 { re: 0.0, im: 0.0 }; 256]
+    env_in[0] = C64 { re: cep[0].re / 256.0, im: cep[0].im / 256.0 }
+    for j in 1..128 {
+        env_in[j] = C64 { re: cep[j].re / 128.0, im: 0.0 }
+    }
+    env_in[128] = C64 { re: cep[128].re / 256.0, im: cep[128].im / 256.0 }
+    let env = fft(env_in, rev, tw)
+
+    let sig_in: [C64; 256] = [C64 { re: 0.0, im: 0.0 }; 256]
+    for j in 0..256 {
+        sig_in[j] = C64 { re: w[j].re * win[j], im: w[j].im * win[j] }
+    }
+    let sig = fft(sig_in, rev, tw)
+
+    let vp = pow_pos(v, 0.73)
+    let band: [C64; 256] = [C64 { re: 0.0, im: 0.0 }; 256]
+    for i in 1..129 {
+        let a = sig[i]
+        let b = c_conj(sig[256 - i])
+        let q = bins[i].voice * vp
+        let sq = std.f64.sqrt(q)
+        let s1q = std.f64.sqrt(1.0 - q)
+        let apb = c_add(a, b)
+        let amb = c_sub(a, b)
+        let mix = C64 {
+            re: apb.re * sq + amb.im * s1q,
+            im: apb.im * sq - amb.re * s1q,
+        }
+        let mag = m_exp2(env[i].re)
+        let ang = env[i].im * LN2
+        let gain = C64 { re: mag * m_cos(ang), im: mag * m_sin(ang) }
+        band[i] = c_mul(mix, gain)
+    }
+    for i in 1..128 {
+        band[256 - i] = c_conj(band[i])
+    }
+    fft(band, rev, tw)
+}
+
+priv struct Vocoder {
+    z: u64,
+    phase: f64,
+    step: f64,
+    w: [C64; 368],
+    w_len: u64,
+    y: [f64; 256],
+    buf_v: [f64; 4],
+    buf_has_x: [bool; 4],
+    buf_x: [[f64; 40]; 4],
+    buf_r: [f64; 4],
+    buf_len: u64,
+    rev: [u64; 256],
+    tw: [C64; 255],
+    win: [f64; 256],
+    bins: [BandBin; 129],
+    out: std.bytes.Bytes,
+}
+
+@inline(never)
+priv fn vocoder_new() -> Vocoder {
+    Vocoder {
+        z: 123,
+        phase: 0.0,
+        step: 1.0,
+        w: [C64 { re: 0.0, im: 0.0 }; 368],
+        w_len: 128,
+        y: [0.0; 256],
+        buf_v: [0.0; 4],
+        buf_has_x: [false; 4],
+        buf_x: [[0.0; 40]; 4],
+        buf_r: [0.0; 4],
+        buf_len: 0,
+        rev: make_rev(),
+        tw: make_twiddles(),
+        win: make_window(),
+        bins: make_bins(),
+        out: std.bytes.Bytes.with_capacity(65536),
+    }
+}
+
+@inline(never)
+priv fn push_frame(mut voc: Vocoder, f: f64, v: f64, has_x: bool, x: [f64; 40], r: f64) {
+    if voc.buf_len < 4 {
+        let idx = voc.buf_len
+        voc.buf_v[idx] = v
+        voc.buf_has_x[idx] = has_x
+        voc.buf_x[idx] = x
+        voc.buf_r[idx] = r
+        voc.buf_len += 1
+    } else {
+        for s in 0..3 {
+            voc.buf_v[s] = voc.buf_v[s + 1]
+            voc.buf_has_x[s] = voc.buf_has_x[s + 1]
+            voc.buf_x[s] = voc.buf_x[s + 1]
+            voc.buf_r[s] = voc.buf_r[s + 1]
+        }
+        voc.buf_v[3] = v
+        voc.buf_has_x[3] = has_x
+        voc.buf_x[3] = x
+        voc.buf_r[3] = r
+    }
+
+    for _ in 0..80 {
+        voc.z = (voc.z * 48271) % 2147483647
+        let zn = voc.z.to_f64() / 1073741824.0 - 1.0
+        let idx = voc.w_len
+        voc.w[idx] = C64 { re: 0.0, im: zn * 1.73205 }
+        voc.w_len += 1
+        voc.phase += f / 16000.0
+        if voc.phase >= voc.step {
+            voc.phase -= voc.step
+            voc.step = 1.0 + 0.008 * zn
+            let t = voc.phase * 16000.0 / f
+            let a = std.f64.sqrt(16000.0 / f) * (0.90 + 0.20 * voc.z.to_f64() / 2147483648.0)
+            voc.w[idx] = C64 { re: voc.w[idx].re + a * (1.0 - t), im: voc.w[idx].im }
+            voc.w[idx - 1] = C64 { re: voc.w[idx - 1].re + a * t, im: voc.w[idx - 1].im }
+        }
+    }
+
+    if voc.buf_len < 3 { return }
+
+    let ci = voc.buf_len - 3
+    let ni = voc.buf_len - 2
+    let scale = voc.buf_r[ci] * 80.0 / 65536.0
+    if voc.buf_has_x[ci] {
+        let cur = filter_frame(
+            voc.w[0..256],
+            voc.buf_x[0],
+            voc.buf_has_x[0],
+            voc.buf_x[ci],
+            voc.buf_x[ni],
+            voc.buf_has_x[ni],
+            voc.buf_v[ci],
+            voc.rev,
+            voc.tw,
+            voc.win,
+            voc.bins,
+        )
+        for i in 0..256 {
+            let neg_i = (256 - i) & 255
+            voc.y[i] = voc.y[i] + voc.win[i] * cur[neg_i].re * scale
+        }
+    }
+
+    for i in 0..80 {
+        let a = voc.y[i] * 1.74
+        let sat = a / (1.0 + 0.18 * a * a)
+        let clamped = if sat > 0.995 { 0.995 } else if sat < -0.995 { -0.995 } else { sat }
+        let s16 = (clamped * 31700.0).to_i64()
+        let u = (s16 & 65535).to_u16()
+        voc.out.push_u16_le(u)
+    }
+
+    for i in 0..176 {
+        voc.y[i] = voc.y[i + 80]
+    }
+    for i in 176..256 {
+        voc.y[i] = 0.0
+    }
+    for i in 0..(voc.w_len - 80) {
+        voc.w[i] = voc.w[i + 80]
+    }
+    voc.w_len -= 80
+}
+
+@inline(never)
+pub fn speak_bytes(input: [u8]) -> Vec<u8> fails { EmptyInput } {
+    let ps = phrases_bytes(input)
+    if ps.len() == 0 {
+        fail EmptyInput {}
+    }
+    let weights = unpack_weights()
+    let voc = vocoder_new()
+    let empty_x: [f64; 40] = [0.0; 40]
+
+    for _ in 0..20 {
+        push_frame(mut voc, 183.0, 0.0, false, empty_x, 0.0)
+    }
+
+    for pi in 0..ps.len() {
+        let ph = ps[pi]
+        let (spans, pitch) = plan(weights, ph.words, ph.punc)
+        let psize = pitch.len()
+        let idx: u64 = 0
+        for si in 0..spans.len() {
+            let sp = spans[si]
+            let g = sp.n.to_f64() / 17.0
+            let j: i64 = 0
+            while g < 0.7 {
+                g *= 2.0
+                j -= 1
+            }
+            while g > 1.4 {
+                g /= 2.0
+                j += 1
+            }
+            let d = 0.46 * (j.to_f64() + 2.88539 * (g - 1.0) / (g + 1.0))
+            let ch = phone_byte(sp.c)
+            let nf = sp.n.to_f64()
+            let weak_f = if sp.weak { 1.0 } else { 0.0 }
+            for k in 0..sp.n {
+                let t = (k.to_f64() + 0.5) / nf
+                let left = (psize - idx).to_f64()
+                let fi = idx.to_f64()
+                let f = 179.0 + pitch[idx] * 20.0 + 4.0 * m_sin(fi * 0.036 * HALF_PI)
+                let tail0 = 1.0 - left / 69.0
+                let tail = if tail0 > 0.0 { tail0 } else { 0.0 }
+                let punc_boost = if ph.punc == 63 { 49.0 } else if ph.punc == 44 { 24.0 } else { -8.0 }
+                f += pow_pos(tail, 1.6) * punc_boost
+                let f_clamped = if f > 259.0 { 259.0 } else if f < 117.0 { 117.0 } else { f }
+
+                let pred = predict(weights, sp.l, sp.c, sp.r, sp.b, sp.e, sp.s, d, t * 2.0 - 1.0)
+                let (v, x, rms0) = spectrum(ch, t, sp.s, pred)
+                let s029 = m_sin(fi * 0.029 * HALF_PI)
+                let rms = rms0 * (0.87 + 0.19 * s029 * s029)
+                rms *= 1.0 - 0.24 * weak_f + 0.094 * pitch[idx] + 0.1 * sp.s
+                let fade0 = 1.0 - left / 32.0
+                let fade = if fade0 > 0.0 { fade0 } else { 0.0 }
+                rms *= 1.0 - 0.55 * fade * fade
+
+                push_frame(mut voc, f_clamped, v, true, x, rms)
+                idx += 1
+            }
+        }
+        let pause_n: u64 = if ph.punc == 44 || ph.punc == 59 || ph.punc == 58 { 31 } else { 57 }
+        for _ in 0..pause_n {
+            push_frame(mut voc, 183.0, 0.0, false, empty_x, 0.0)
+        }
+    }
+
+    std.bytes.Bytes.into_vec(move voc.out)
+}

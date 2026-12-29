@@ -1,0 +1,5 @@
+Package {
+    name: "small_tts"
+    version: "0.1.0"
+    entry: "small_tts.main"
+}
